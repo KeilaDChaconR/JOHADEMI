@@ -66,6 +66,7 @@
         "description",
         "share"
       ],
+      "disabled": true,
       "settings": {
         "enable_sticky_info": true,
         "color_scheme": "scheme-1",
@@ -82,19 +83,9 @@
         "padding_bottom": 12
       }
     },
-    "disclosures": {
-      "type": "disclosures",
-      "settings": {
-        "heading": "Divulgaciones",
-        "heading_size": "h2",
-        "open_by_default": false,
-        "color_scheme": "",
-        "padding_top": 36,
-        "padding_bottom": 0
-      }
-    },
     "related-products": {
       "type": "related-products",
+      "disabled": true,
       "settings": {
         "heading": "You may also like",
         "heading_size": "h2",
@@ -110,11 +101,38 @@
         "padding_top": 36,
         "padding_bottom": 28
       }
+    },
+    "jm_libreta_mcEkea": {
+      "type": "jm-libreta",
+      "name": "JM · Libreta",
+      "settings": {
+        "product": "libreta-a-mover-el-culo",
+        "etiqueta": "",
+        "titulo": "Libreta A mover el culo",
+        "intro": "<p>Nació de un recuerdo: esa emoción de niña al estrenar cuadernos y colores. Un lugar para escribir, dibujar, sostener tus hábitos o simplemente estar contigo misma.</p>",
+        "boton": "Añadir al carrito",
+        "envio": 15000,
+        "puntos": "Pasta dura, tamaño media carta\nGuardas ilustradas con tres frases\nCon una carta escrita para ti",
+        "frases_titulo": "Tres frases para los días en que cuesta",
+        "frases_texto": "<p>Las guardas están ilustradas de borde a borde con lavanda, velas, cristales y lunas. Entre las flores aparecen tres frases para acompañarte cuando la constancia pesa.</p>",
+        "frase_1": "Disciplina también es amor",
+        "frase_2": "Aquí también crezco",
+        "frase_3": "Un día a la vez",
+        "detalles_titulo": "Para quien está aprendiendo a cumplirse",
+        "detalles_texto": "<p>Esta libreta nace de la misma mirada con la que trabajo en consulta: el cambio se construye en lo pequeño, un día a la vez. Úsala para tu rutina, tus metas, lo que sientes o lo que todavía no sabes nombrar.</p>",
+        "combo_mostrar": true,
+        "combo_etiqueta": "La colección completa",
+        "combo_titulo": "Libreta + cartuchera",
+        "combo_texto": "La libreta con su cartuchera a juego, por $90.000. El envío tiene un costo de $15.000.",
+        "combo_precio": "$90.000",
+        "combo_variante": "Libreta + cartuchera",
+        "combo_boton": "Quiero el combo"
+      }
     }
   },
   "order": [
     "main",
-    "disclosures",
-    "related-products"
+    "related-products",
+    "jm_libreta_mcEkea"
   ]
 }
