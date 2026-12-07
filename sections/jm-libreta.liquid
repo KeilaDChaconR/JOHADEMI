@@ -1,0 +1,391 @@
+{%- comment -%}
+  JM · Libreta — página de venta de la libreta «A mover el culo».
+  Va en la plantilla de producto (o en cualquier página eligiendo el producto en la sección).
+  Requiere {% render 'jm-estilos' %} en layout/theme.liquid (ya instalado con el tema).
+{%- endcomment -%}
+{%- liquid
+  assign p = section.settings.product
+  if p == blank
+    assign p = product
+  endif
+  assign actual = p.selected_or_first_available_variant
+  assign envio = section.settings.envio | times: 100
+  assign uid = section.id
+-%}
+
+<div class="jm-libreta" id="JmLibreta-{{ uid }}">
+
+  {%- comment -%} ===== Galería + compra ===== {%- endcomment -%}
+  <section class="jm-wrap jm-lib__compra" id="comprar">
+    <div class="jm-lib__galeria">
+      <div class="jm-lib__principal">
+        {%- if p.featured_media -%}
+          {{ p.featured_media | image_url: width: 1400 | image_tag: loading: 'eager', class: 'jm-lib__img jm-lib__img-principal', sizes: '(min-width: 990px) 45vw, 100vw' }}
+        {%- else -%}
+          {{ 'product-1' | placeholder_svg_tag: 'jm-lib__img' }}
+        {%- endif -%}
+      </div>
+      {%- if p.media.size > 1 -%}
+        <div class="jm-lib__miniaturas">
+          {%- for m in p.media limit: 8 -%}
+            {%- if m.media_type == 'image' -%}
+              <button type="button" class="jm-lib__mini" aria-label="Ver imagen {{ forloop.index }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+                data-src="{{ m | image_url: width: 1400 }}" data-alt="{{ m.alt | escape }}">
+                {{ m | image_url: width: 300 | image_tag: loading: 'lazy', alt: '' }}
+              </button>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="jm-lib__info">
+      {%- if section.settings.etiqueta != blank -%}
+        <span class="jm-lib__etiqueta">{{ section.settings.etiqueta | escape }}</span>
+      {%- endif -%}
+      <h1 class="jm-lib__titulo">{{ section.settings.titulo | default: p.title | escape }}</h1>
+      {%- if section.settings.intro != blank -%}
+        <div class="jm-texto jm-lib__intro">{{ section.settings.intro }}</div>
+      {%- endif -%}
+
+      {%- form 'product', p, class: 'jm-lib__form' -%}
+        <input type="hidden" name="id" value="{{ actual.id }}" data-variante>
+
+        {%- unless p.has_only_default_variant -%}
+          <fieldset class="jm-lib__opciones">
+            <legend class="jm-lib__oculto">Elige tu opción</legend>
+            {%- for v in p.variants -%}
+              <label class="jm-lib__opcion">
+                <input type="radio" name="jm-opcion-{{ uid }}" value="{{ v.id }}" data-precio="{{ v.price }}" data-antes="{{ v.compare_at_price | default: 0 }}"
+                  {% if v.id == actual.id %}checked{% endif %} {% unless v.available %}disabled{% endunless %}>
+                <span class="jm-lib__opcion-caja">
+                  <span>
+                    <span class="jm-lib__opcion-nombre">{{ v.title | escape }}</span>
+                    {%- unless v.available -%}<span class="jm-lib__opcion-nota">Agotado</span>{%- endunless -%}
+                  </span>
+                  <span class="jm-lib__opcion-precio">
+                    {%- if v.compare_at_price > v.price -%}<s>{{ v.compare_at_price | money_without_trailing_zeros }}</s>{%- endif -%}
+                    <b>{{ v.price | money_without_trailing_zeros }}</b>
+                  </span>
+                </span>
+              </label>
+            {%- endfor -%}
+          </fieldset>
+        {%- endunless -%}
+
+        <p class="jm-lib__precio">
+          <s data-antes {% unless actual.compare_at_price > actual.price %}hidden{% endunless %}>{{ actual.compare_at_price | money_without_trailing_zeros }}</s>
+          <span data-precio>{{ actual.price | money_without_trailing_zeros }}</span>
+        </p>
+
+        <div class="jm-lib__fila">
+          <div class="jm-lib__cantidad" role="group" aria-label="Cantidad">
+            <button type="button" data-menos aria-label="Quitar una">−</button>
+            <input type="number" name="quantity" value="1" min="1" max="20" aria-label="Cantidad" data-cantidad>
+            <button type="button" data-mas aria-label="Agregar una">+</button>
+          </div>
+          <button type="submit" name="add" class="jm-btn jm-lib__agregar" {% unless actual.available %}disabled{% endunless %}>
+            {%- if actual.available -%}{{ section.settings.boton | escape }}{%- else -%}Agotado{%- endif -%}
+          </button>
+        </div>
+
+      {%- endform -%}
+
+      {%- if section.settings.puntos != blank -%}
+        <ul class="jm-lib__puntos">
+          {%- assign puntos = section.settings.puntos | newline_to_br | split: '<br />' -%}
+          {%- for punto in puntos -%}
+            {%- assign t = punto | strip -%}
+            {%- if t != blank -%}
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1c.9 5.6 4.4 9.1 11 11-6.6 1.9-10.1 5.4-11 11-.9-5.6-4.4-9.1-11-11 6.6-1.9 10.1-5.4 11-11z"/></svg>{{ t | escape }}</li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+  </section>
+
+  {%- comment -%} ===== Frases ===== {%- endcomment -%}
+  <section class="jm-wrap jm-lib__bloque" id="frases">
+    <hr class="jm-lib__linea">
+    <div class="jm-lib__frases">
+      <div class="jm-lib__frases-texto">
+        <h2 class="jm-lib__h2">{{ section.settings.frases_titulo | escape }}</h2>
+        <div class="jm-texto">{{ section.settings.frases_texto }}</div>
+      </div>
+      <div class="jm-lib__circulos">
+        <div class="jm-lib__circulo jm-lib__circulo--lima"><p>{{ section.settings.frase_1 | escape }}</p><span>Guarda inicial</span></div>
+        <div class="jm-lib__circulo jm-lib__circulo--borde"><p>{{ section.settings.frase_2 | escape }}</p><span>Guarda inicial</span></div>
+        <div class="jm-lib__circulo jm-lib__circulo--blanco"><p>{{ section.settings.frase_3 | escape }}</p><span>Guarda final</span></div>
+      </div>
+    </div>
+  </section>
+
+  {%- comment -%} ===== Tapa completa ===== {%- endcomment -%}
+  {%- if section.settings.tapa != blank -%}
+    <section class="jm-wrap jm-lib__bloque">
+      <div class="jm-lib__marco">
+        {{ section.settings.tapa | image_url: width: 2400 | image_tag: loading: 'lazy', alt: 'Tapa completa desplegada: contraportada, lomo impreso y portada', sizes: '100vw' }}
+      </div>
+      <p class="jm-lib__pie">Tapa completa con lomo impreso, para que la encuentres en tu biblioteca.</p>
+    </section>
+  {%- endif -%}
+
+  {%- comment -%} ===== Detalles ===== {%- endcomment -%}
+  <section class="jm-wrap jm-lib__bloque" id="detalles">
+    <div class="jm-lib__detalles">
+      <div class="jm-lib__foto">
+        <div class="jm-circulo">
+          {%- if section.settings.guardas != blank -%}
+            {{ section.settings.guardas | image_url: width: 1000 | image_tag: loading: 'lazy', alt: 'Guardas ilustradas con flores, velas, cristales y frases' }}
+          {%- else -%}
+            {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+          {%- endif -%}
+        </div>
+        <svg class="jm-destello" style="top:6%;left:-4%;width:18%" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1c.9 5.6 4.4 9.1 11 11-6.6 1.9-10.1 5.4-11 11-.9-5.6-4.4-9.1-11-11 6.6-1.9 10.1-5.4 11-11z"/></svg>
+      </div>
+      <div class="jm-lib__detalles-texto">
+        <h2 class="jm-lib__h2">{{ section.settings.detalles_titulo | escape }}</h2>
+        <div class="jm-texto">{{ section.settings.detalles_texto }}</div>
+        {%- if section.blocks.size > 0 -%}
+          <dl class="jm-lib__tabla">
+            {%- for block in section.blocks -%}
+              <div {{ block.shopify_attributes }}><dt>{{ block.settings.dato | escape }}</dt><dd>{{ block.settings.valor | escape }}</dd></div>
+            {%- endfor -%}
+          </dl>
+        {%- endif -%}
+      </div>
+    </div>
+  </section>
+
+  {%- comment -%} ===== Combo ===== {%- endcomment -%}
+  {%- if section.settings.combo_mostrar -%}
+    <section class="jm-wrap jm-lib__bloque jm-lib__bloque--final" id="combo">
+      <div class="jm-lib__combo">
+        <div>
+          <span class="jm-lib__etiqueta">{{ section.settings.combo_etiqueta | escape }}</span>
+          <h2 class="jm-lib__h2">{{ section.settings.combo_titulo | escape }}</h2>
+          <p>{{ section.settings.combo_texto | escape }}</p>
+        </div>
+        <div class="jm-lib__combo-cta">
+          <p class="jm-lib__combo-precio"><b>{{ section.settings.combo_precio | escape }}</b>
+            {%- if envio > 0 -%}<span>+ {{ envio | money_without_trailing_zeros }} de envío</span>{%- endif -%}</p>
+          <button type="button" class="jm-lib__combo-btn" data-combo="{{ section.settings.combo_variante | escape }}">{{ section.settings.combo_boton | escape }}</button>
+        </div>
+      </div>
+    </section>
+  {%- endif -%}
+</div>
+
+<script>
+  (function () {
+    var root = document.getElementById('JmLibreta-{{ uid }}');
+    if (!root) return;
+        var fmt = function (c) { return '$' + Math.round(c / 100).toLocaleString('es-CO'); };
+    var input = root.querySelector('[data-variante]');
+    var qty = root.querySelector('[data-cantidad]');
+    var radios = root.querySelectorAll('input[type=radio][data-precio]');
+    var precio = {{ actual.price }};
+
+    function pintar() {
+      var n = Math.max(1, Math.min(20, parseInt(qty.value || '1', 10)));
+      qty.value = n;
+    }
+    radios.forEach(function (r) {
+      r.addEventListener('change', function () {
+        input.value = r.value;
+        precio = parseInt(r.dataset.precio, 10);
+        var antes = parseInt(r.dataset.antes, 10);
+        root.querySelector('[data-precio]').textContent = fmt(precio);
+        var s = root.querySelector('[data-antes]');
+        if (antes > precio) { s.textContent = fmt(antes); s.hidden = false; } else { s.hidden = true; }
+        pintar();
+      });
+    });
+    root.querySelector('[data-menos]').addEventListener('click', function () { qty.value = parseInt(qty.value, 10) - 1; pintar(); });
+    root.querySelector('[data-mas]').addEventListener('click', function () { qty.value = parseInt(qty.value, 10) + 1; pintar(); });
+    qty.addEventListener('change', pintar);
+
+    var principal = root.querySelector('.jm-lib__img-principal');
+    root.querySelectorAll('.jm-lib__mini').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (!principal) return;
+        principal.removeAttribute('srcset');
+        principal.src = b.dataset.src;
+        principal.alt = b.dataset.alt;
+        root.querySelectorAll('.jm-lib__mini').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+      });
+    });
+
+    var combo = root.querySelector('[data-combo]');
+    if (combo) combo.addEventListener('click', function () {
+      var nombre = (combo.dataset.combo || '').toLowerCase().trim();
+      var elegido = null;
+      radios.forEach(function (r) {
+        var t = r.closest('label').querySelector('.jm-lib__opcion-nombre').textContent.toLowerCase().trim();
+        if (!elegido && nombre && t.indexOf(nombre) !== -1) elegido = r;
+      });
+      if (!elegido && radios.length) elegido = radios[radios.length - 1];
+      if (elegido && !elegido.disabled) { elegido.checked = true; elegido.dispatchEvent(new Event('change')); }
+      root.querySelector('#comprar').scrollIntoView({ behavior: 'smooth' });
+    });
+  })();
+</script>
+
+{% stylesheet %}
+  .jm-libreta { color: #fff; font-family: var(--jm-font); }
+  .jm-lib__oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .jm-lib__compra { display: flex; flex-wrap: wrap; align-items: flex-start; gap: clamp(40px, 5vw, 90px); padding-top: clamp(24px, 4vw, 64px); padding-bottom: clamp(72px, 8vw, 130px); }
+  .jm-lib__galeria { flex: 1 1 380px; min-width: 0; display: grid; gap: 16px; }
+  .jm-lib__principal { aspect-ratio: 1; border: clamp(5px, .55vw, 8px) solid var(--jm-lima); background: #34337f; overflow: hidden; }
+  .jm-lib__principal .jm-lib__img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .jm-lib__miniaturas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(8px, 1vw, 14px); }
+  .jm-lib__mini { padding: 0; aspect-ratio: 1; border: 3px solid transparent; background: #34337f; cursor: pointer; overflow: hidden; opacity: .75; }
+  .jm-lib__mini[aria-pressed="true"] { border-color: var(--jm-lima); opacity: 1; }
+  .jm-lib__mini img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  .jm-lib__info { flex: 1 1 380px; min-width: 0; display: grid; gap: clamp(20px, 2.2vw, 30px); justify-items: start; }
+  .jm-lib__etiqueta { font-weight: 700; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; }
+  .jm-lib__titulo { margin: 0; font-weight: 800; text-transform: uppercase; letter-spacing: -0.045em; line-height: .92; color: var(--jm-lima); font-size: clamp(44px, 6.4vw, 104px); max-width: 7.5em; }
+  .jm-lib__intro { max-width: 42ch; }
+  .jm-lib__form { display: grid; gap: clamp(20px, 2.2vw, 28px); width: 100%; max-width: 520px; }
+
+  .jm-lib__opciones { margin: 0; padding: 0; border: 0; display: grid; gap: 10px; }
+  .jm-lib__opcion { display: block; cursor: pointer; }
+  .jm-lib__opcion input { position: absolute; opacity: 0; pointer-events: none; }
+  .jm-lib__opcion-caja { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 64px; padding: 12px 18px; box-sizing: border-box; border: 2px solid var(--jm-lima); color: #fff; }
+  .jm-lib__opcion input:checked + .jm-lib__opcion-caja { background: var(--jm-lima); color: #5a3f8f; }
+  .jm-lib__opcion input:focus-visible + .jm-lib__opcion-caja { outline: 3px solid #fff; outline-offset: 3px; }
+  .jm-lib__opcion input:disabled + .jm-lib__opcion-caja { opacity: .5; cursor: not-allowed; }
+  .jm-lib__opcion-nombre { display: block; font-weight: 800; font-size: 17px; letter-spacing: -0.02em; text-transform: uppercase; }
+  .jm-lib__opcion-nota { display: block; font-size: 14px; }
+  .jm-lib__opcion-precio { display: grid; justify-items: end; white-space: nowrap; }
+  .jm-lib__opcion-precio s { font-size: 14px; font-weight: 600; opacity: .75; }
+  .jm-lib__opcion-precio b { font-size: 20px; font-weight: 800; }
+
+  .jm-lib__precio { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; color: var(--jm-lima); font-weight: 800; }
+  .jm-lib__precio s { font-size: clamp(18px, 1.5vw, 22px); font-weight: 600; opacity: .75; color: #fff; }
+  .jm-lib__precio [data-precio] { font-size: clamp(36px, 3.4vw, 52px); letter-spacing: -0.04em; line-height: 1; }
+
+  .jm-lib__fila { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+  .jm-lib__cantidad { display: flex; align-items: center; border: 2px solid var(--jm-lima); min-height: 52px; }
+  .jm-lib__cantidad button { width: 48px; height: 52px; border: 0; background: none; color: var(--jm-lima); font: 700 24px var(--jm-font); cursor: pointer; }
+  .jm-lib__cantidad input { width: 40px; border: 0; background: none; color: #fff; text-align: center; font: 800 18px var(--jm-font); -moz-appearance: textfield; }
+  .jm-lib__cantidad input::-webkit-outer-spin-button, .jm-lib__cantidad input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .jm-lib__agregar { flex: 1 1 220px; color: #5a3f8f; font-weight: 700; font-size: 19px; }
+  .jm-lib__agregar[disabled] { background: rgba(255,255,255,.3); color: #fff; cursor: default; }
+
+
+  .jm-lib__puntos { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; font-size: 16px; }
+  .jm-lib__puntos li { display: flex; gap: 10px; align-items: center; }
+  .jm-lib__puntos svg { width: 18px; height: 18px; fill: var(--jm-lima); flex: none; }
+
+  .jm-lib__bloque { padding-bottom: clamp(64px, 8vw, 120px); }
+  .jm-lib__bloque--final { padding-bottom: clamp(72px, 9vw, 140px); }
+  .jm-lib__linea { margin: 0 0 clamp(40px, 4.5vw, 72px); border: 0; border-top: 2px solid var(--jm-lima); }
+  .jm-lib__h2 { margin: 0; font-weight: 800; text-transform: uppercase; letter-spacing: -0.045em; line-height: .95; color: var(--jm-lima); font-size: clamp(34px, 4.6vw, 76px); }
+
+  .jm-lib__frases { display: flex; flex-wrap: wrap; align-items: flex-end; gap: clamp(32px, 5vw, 80px); }
+  .jm-lib__frases-texto { flex: 1 1 320px; min-width: 0; display: grid; gap: 22px; }
+  .jm-lib__frases-texto .jm-texto { max-width: 44ch; }
+  .jm-lib__circulos { flex: 1.4 1 420px; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .jm-lib__circulo { aspect-ratio: 1; border-radius: 50%; display: grid; place-content: center; text-align: center; padding: 12%; box-sizing: border-box; }
+  .jm-lib__circulo p { margin: 0; font-weight: 800; font-size: clamp(20px, 1.9vw, 28px); line-height: 1.05; letter-spacing: -0.04em; text-transform: uppercase; }
+  .jm-lib__circulo span { margin-top: 10px; font-size: 13px; font-weight: 700; text-transform: uppercase; }
+  .jm-lib__circulo--lima { background: var(--jm-lima); color: #5a3f8f; }
+  .jm-lib__circulo--borde { border: 4px solid var(--jm-lima); color: #fff; }
+  .jm-lib__circulo--blanco { background: #fff; color: #5a3f8f; }
+
+  .jm-lib__marco { border: clamp(5px, .55vw, 8px) solid var(--jm-lima); background: #34337f; }
+  .jm-lib__marco img { display: block; width: 100%; height: auto; }
+  .jm-lib__pie { margin: 12px 0 0; font-size: 14px; }
+
+  .jm-lib__detalles { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(40px, 7vw, 130px); }
+  .jm-lib__foto { position: relative; flex: 1 1 300px; min-width: 0; max-width: 470px; margin: 0 auto; width: 80%; }
+  .jm-lib__detalles-texto { flex: 1.3 1 420px; min-width: 0; display: grid; gap: 24px; }
+  .jm-lib__detalles-texto .jm-texto { max-width: 56ch; }
+  .jm-lib__tabla { margin: 0; display: grid; border-top: 2px solid var(--jm-lima); }
+  .jm-lib__tabla div { display: flex; flex-wrap: wrap; gap: 4px 24px; padding: 14px 0; border-bottom: 1px solid rgba(230,248,92,.5); }
+  .jm-lib__tabla dt { flex: 0 0 150px; font-weight: 800; text-transform: uppercase; color: var(--jm-lima); }
+  .jm-lib__tabla dd { margin: 0; flex: 1 1 220px; }
+
+  .jm-lib__combo { background: var(--jm-lima); color: #5a3f8f; padding: clamp(32px, 4.5vw, 72px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 32px; }
+  .jm-lib__combo > div:first-child { flex: 1 1 380px; min-width: 0; display: grid; gap: 16px; }
+  .jm-lib__combo .jm-lib__h2 { color: #5a3f8f; }
+  .jm-lib__combo p { margin: 0; max-width: 46ch; font-size: clamp(17px, 1.3vw, 20px); line-height: 1.55; font-weight: 500; }
+  .jm-lib__combo-cta { display: grid; gap: 14px; justify-items: start; }
+  .jm-lib__combo-precio { display: grid; gap: 4px; }
+  .jm-lib__combo-precio b { font-size: clamp(40px, 4vw, 60px); letter-spacing: -0.04em; line-height: 1; font-weight: 800; }
+  .jm-lib__combo-precio span { font-size: 16px; font-weight: 600; }
+  .jm-lib__combo-btn { min-height: 52px; padding: 0 30px; border: 0; background: #5a3f8f; color: #fff; font: 700 18px var(--jm-font); text-transform: uppercase; letter-spacing: -0.02em; cursor: pointer; }
+  .jm-lib__combo-btn:hover { background: #3f2b66; }
+
+  @media (max-width: 699px) {
+    .jm-lib__circulos { grid-template-columns: minmax(0, 1fr); }
+    .jm-lib__circulo { aspect-ratio: 2.2 / 1; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "JM · Libreta",
+  "tag": "div",
+  "settings": [
+    { "type": "header", "content": "Producto" },
+    { "type": "product", "id": "product", "label": "Producto", "info": "Vacío = el producto de la página actual" },
+    { "type": "text", "id": "etiqueta", "label": "Etiqueta superior", "default": "Papelería Joha de mí" },
+    { "type": "text", "id": "titulo", "label": "Título", "default": "Libreta A mover el culo", "info": "Vacío = nombre del producto" },
+    { "type": "richtext", "id": "intro", "label": "Texto de presentación", "default": "<p>Nació de un recuerdo: esa emoción de niña al estrenar cuadernos y colores. Un lugar para escribir, dibujar, sostener tus hábitos o simplemente estar contigo misma.</p>" },
+    { "type": "text", "id": "boton", "label": "Texto del botón", "default": "Añadir al carrito" },
+    { "type": "number", "id": "envio", "label": "Valor del envío (pesos)", "default": 15000, "info": "Se muestra en la franja del combo. El cobro real lo hace Shopify con la tarifa de envío (ver LEEME). 0 = ocultar." },
+    { "type": "textarea", "id": "puntos", "label": "Características (una por línea)", "default": "Pasta dura, tamaño media carta\nGuardas ilustradas con tres frases\nCon una carta escrita para ti" },
+
+    { "type": "header", "content": "Frases" },
+    { "type": "text", "id": "frases_titulo", "label": "Titular", "default": "Tres frases para los días en que cuesta" },
+    { "type": "richtext", "id": "frases_texto", "label": "Texto", "default": "<p>Las guardas están ilustradas de borde a borde con lavanda, velas, cristales y lunas. Entre las flores aparecen tres frases para acompañarte cuando la constancia pesa.</p>" },
+    { "type": "text", "id": "frase_1", "label": "Frase 1", "default": "Disciplina también es amor" },
+    { "type": "text", "id": "frase_2", "label": "Frase 2", "default": "Aquí también crezco" },
+    { "type": "text", "id": "frase_3", "label": "Frase 3", "default": "Un día a la vez" },
+
+    { "type": "header", "content": "Imágenes" },
+    { "type": "image_picker", "id": "tapa", "label": "Tapa completa (ancha)" },
+    { "type": "image_picker", "id": "guardas", "label": "Guardas (va en círculo)" },
+
+    { "type": "header", "content": "Detalles" },
+    { "type": "text", "id": "detalles_titulo", "label": "Titular", "default": "Para quien está aprendiendo a cumplirse" },
+    { "type": "richtext", "id": "detalles_texto", "label": "Texto", "default": "<p>Esta libreta nace de la misma mirada con la que trabajo en consulta: el cambio se construye en lo pequeño, un día a la vez. Úsala para tu rutina, tus metas, lo que sientes o lo que todavía no sabes nombrar.</p>" },
+
+    { "type": "header", "content": "Franja del combo" },
+    { "type": "checkbox", "id": "combo_mostrar", "label": "Mostrar franja", "default": true },
+    { "type": "text", "id": "combo_etiqueta", "label": "Etiqueta", "default": "La colección completa" },
+    { "type": "text", "id": "combo_titulo", "label": "Titular", "default": "Libreta + cartuchera" },
+    { "type": "text", "id": "combo_texto", "label": "Texto", "default": "La libreta con su cartuchera a juego, por $90.000. El envío tiene un costo de $15.000." },
+    { "type": "text", "id": "combo_precio", "label": "Precio que se muestra", "default": "$90.000" },
+    { "type": "text", "id": "combo_variante", "label": "Variante que elige el botón", "default": "Libreta + cartuchera", "info": "Escríbelo igual que el nombre de la variante" },
+    { "type": "text", "id": "combo_boton", "label": "Texto del botón", "default": "Quiero el combo" }
+  ],
+  "blocks": [
+    {
+      "type": "detalle",
+      "name": "Detalle",
+      "settings": [
+        { "type": "text", "id": "dato", "label": "Dato", "default": "Formato" },
+        { "type": "text", "id": "valor", "label": "Valor", "default": "Pasta dura, media carta" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "JM · Libreta",
+      "blocks": [
+        { "type": "detalle", "settings": { "dato": "Formato", "valor": "Pasta dura, media carta" } },
+        { "type": "detalle", "settings": { "dato": "Portada", "valor": "Ilustración a todo color con el título A mover el culo" } },
+        { "type": "detalle", "settings": { "dato": "Contraportada", "valor": "Frase ilustrada con flores y el logo de Joha de mí" } },
+        { "type": "detalle", "settings": { "dato": "Guardas", "valor": "Ilustradas en ambos extremos, con tres frases" } },
+        { "type": "detalle", "settings": { "dato": "Diseño", "valor": "Joha de mí, Bogotá" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
