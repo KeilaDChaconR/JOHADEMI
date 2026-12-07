@@ -238,10 +238,10 @@
 
   .jm-lib__compra { display: flex; flex-wrap: wrap; align-items: flex-start; gap: clamp(40px, 5vw, 90px); padding-top: clamp(24px, 4vw, 64px); padding-bottom: clamp(72px, 8vw, 130px); }
   .jm-lib__galeria { flex: 1 1 380px; min-width: 0; display: grid; gap: 16px; }
-  .jm-lib__principal { aspect-ratio: 1; border: clamp(5px, .55vw, 8px) solid var(--jm-lima); background: #34337f; overflow: hidden; }
-  .jm-lib__principal .jm-lib__img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .jm-lib__principal { aspect-ratio: 1; border: clamp(5px, .55vw, 8px) solid var(--jm-lima); background: rgba(255,255,255,.15); overflow: hidden; }
+  .jm-lib__principal .jm-lib__img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
   .jm-lib__miniaturas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(8px, 1vw, 14px); }
-  .jm-lib__mini { padding: 0; aspect-ratio: 1; border: 3px solid transparent; background: #34337f; cursor: pointer; overflow: hidden; opacity: .75; }
+  .jm-lib__mini { padding: 0; aspect-ratio: 1; border: 3px solid transparent; background: rgba(255,255,255,.15); cursor: pointer; overflow: hidden; opacity: .75; }
   .jm-lib__mini[aria-pressed="true"] { border-color: var(--jm-lima); opacity: 1; }
   .jm-lib__mini img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
